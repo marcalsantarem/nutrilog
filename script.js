@@ -151,7 +151,7 @@ function renderInicio() {
     const vazio = itens.length === 0;
     const detalhes = itens.map((item, i) => `
       <div class="meal-item">
-        <span>${item.nome} · ${fmt(item.gramas)} g</span>
+        <span>${item.nome} · ${descreverQuantidade(item)}</span>
         <span>${fmt(item.kcal)} kcal<button class="remove-btn" title="Remover" onclick="removerItem('${ref.id}', ${i})">✕</button></span>
       </div>`).join('');
     return `
@@ -179,7 +179,9 @@ function removerItem(refId, indice) {
 
 let tipoSelecionado = tipoPorHorario();
 let alimentoSelecionado = null;
-let gramas = 100;
+let medidaIdx = 0;       // índice da medida caseira escolhida; -1 = gramas
+let qtd = 1;             // quantidade de medidas (ex.: 2 colheres de sopa)
+let gramasLivre = 100;   // usado quando a opção escolhida é "Gramas"
 
 function renderRegistrar() {
   document.getElementById('tipos').innerHTML = TIPOS.map(t =>
@@ -226,10 +228,47 @@ function renderResultados() {
 
 function selecionarAlimento(id) {
   alimentoSelecionado = ALIMENTOS.find(a => a.id === id);
-  gramas = 100;
+  medidaIdx = 0;
+  qtd = 1;
+  gramasLivre = 100;
   renderResultados();
   renderPainelQuantidade();
   document.getElementById('painel-quantidade').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// peso em gramas da porção escolhida (medida caseira x quantidade, ou gramas)
+function gramasAtuais() {
+  if (medidaIdx < 0) return gramasLivre;
+  return alimentoSelecionado.medidas[medidaIdx][1] * qtd;
+}
+
+const ICONES_MEDIDA = [
+  ['colher', '🥄'], ['concha', '🥣'], ['escumadeira', '🥄'], ['unidade', '🔢'], ['metade', '½'],
+  ['fatia', '🔪'], ['pedaço', '🔪'], ['rodela', '🔪'], ['gomo', '🍊'], ['folha', '🥬'], ['ramo', '🥦'],
+  ['pires', '🍽️'], ['prato', '🍽️'], ['copo', '🥛'], ['pote', '🫙'], ['filé', '🥩'], ['bife', '🥩'],
+  ['peito', '🍗'], ['coxa', '🍗'], ['ponta', '🔪'],
+];
+function iconeMedida(nome) {
+  const n = nome.toLowerCase();
+  const achado = ICONES_MEDIDA.find(([chave]) => n.startsWith(chave));
+  return achado ? achado[1] : '🥄';
+}
+
+// "colher de sopa" -> "colheres de sopa"; "unidade pequena" -> "unidades pequenas"
+function plural(nome) {
+  const adjetivos = ['pequena', 'inteiro', 'raso', 'americano'];
+  return nome.split(' ').map((palavra, i) => {
+    if (i > 0 && !adjetivos.includes(palavra)) return palavra;
+    if (palavra.endsWith('r')) return palavra + 'es';
+    return palavra + 's';
+  }).join(' ');
+}
+
+function descreverQuantidade(item) {
+  if (!item.medida) return `${fmt(item.gramas)}\u00a0g`;
+  const nome = item.qtd > 1 ? plural(item.medida.toLowerCase()) : item.medida.toLowerCase();
+  // espaço não separável para não quebrar "100 g" em duas linhas
+  return `${fmt(item.qtd, item.qtd % 1 ? 1 : 0)} ${nome} (${fmt(item.gramas)}\u00a0g)`;
 }
 
 function renderPainelQuantidade() {
@@ -238,41 +277,81 @@ function renderPainelQuantidade() {
     painel.innerHTML = '';
     return;
   }
-  const v = calcular(alimentoSelecionado, gramas);
+  const a = alimentoSelecionado;
+  const g = gramasAtuais();
+  const v = calcular(a, g);
   const tipo = TIPOS.find(t => t.id === tipoSelecionado);
+
+  const botoes = a.medidas.map(([nome, peso], i) => `
+    <button class="medida-btn ${i === medidaIdx ? 'selected' : ''}" onclick="escolherMedida(${i})">
+      <span class="medida-emoji">${iconeMedida(nome)}</span>${nome}<span class="medida-peso">${fmt(peso, peso % 1 ? 1 : 0)} g</span>
+    </button>`).join('') + `
+    <button class="medida-btn ${medidaIdx < 0 ? 'selected' : ''}" onclick="escolherMedida(-1)">
+      <span class="medida-emoji">⚖️</span>Gramas<span class="medida-peso">peso exato</span>
+    </button>`;
+
+  const controle = medidaIdx < 0
+    ? `<div style="font-size:13px;color:var(--text-sec);">Quantidade (g):</div>
+       <div class="qtd-control">
+         <button class="qtd-btn" onclick="definirGramas(gramasLivre - 10)">−</button>
+         <input class="qtd-input" type="number" min="1" value="${gramasLivre}" onchange="definirGramas(Number(this.value))">
+         <button class="qtd-btn" onclick="definirGramas(gramasLivre + 10)">+</button>
+       </div>`
+    : `<div style="font-size:13px;color:var(--text-sec);">Quantidade:</div>
+       <div class="qtd-control">
+         <button class="qtd-btn" onclick="definirQtd(qtd - 0.5)">−</button>
+         <span class="qtd-valor">${fmt(qtd, qtd % 1 ? 1 : 0)}</span>
+         <button class="qtd-btn" onclick="definirQtd(qtd + 0.5)">+</button>
+       </div>`;
+
+  const resumo = medidaIdx < 0
+    ? `${fmt(g)} g`
+    : descreverQuantidade({ medida: a.medidas[medidaIdx][0], qtd, gramas: g });
+
   painel.innerHTML = `
     <div class="medidas-caseiras" style="margin-top:6px;">
-      <div class="medidas-title">${alimentoSelecionado.emoji} ${alimentoSelecionado.nome}</div>
-      <div class="medidas-grid">
-        ${[50, 100, 150].map(g => `<button class="medida-btn ${g === gramas ? 'selected' : ''}" onclick="definirGramas(${g})"><span class="medida-emoji">⚖️</span>${g} g</button>`).join('')}
-      </div>
-      <div class="qtd-row">
-        <div style="font-size:13px;color:var(--text-sec);">Quantidade (g):</div>
-        <div class="qtd-control">
-          <button class="qtd-btn" onclick="definirGramas(gramas - 10)">−</button>
-          <input class="qtd-input" type="number" min="1" value="${gramas}" onchange="definirGramas(Number(this.value))">
-          <button class="qtd-btn" onclick="definirGramas(gramas + 10)">+</button>
-        </div>
-      </div>
+      <div class="medidas-title">${a.emoji} Medidas caseiras — ${a.nome}</div>
+      <div class="medidas-grid">${botoes}</div>
+      <div class="qtd-row">${controle}</div>
       <div class="preview-box">
         <span class="kcal">${fmt(v.kcal)} kcal</span>
+        <span class="macros">${resumo}</span>
         <span class="macros">P ${fmt(v.prot, 1)} g · C ${fmt(v.carb, 1)} g · G ${fmt(v.gord, 1)} g</span>
       </div>
       <button class="btn-primary" onclick="adicionarItem()">Adicionar ao ${tipo.nome.toLowerCase()}</button>
     </div>`;
 }
 
+function escolherMedida(i) {
+  medidaIdx = i;
+  qtd = 1;
+  renderPainelQuantidade();
+}
+
+function definirQtd(valor) {
+  if (valor < 0.5) valor = 0.5;
+  if (valor > 20) valor = 20;
+  qtd = valor;
+  renderPainelQuantidade();
+}
+
 function definirGramas(valor) {
   if (!valor || valor < 1) valor = 1;
   if (valor > 2000) valor = 2000;
-  gramas = Math.round(valor);
+  gramasLivre = Math.round(valor);
   renderPainelQuantidade();
 }
 
 function adicionarItem() {
   const a = alimentoSelecionado;
+  const gramas = gramasAtuais();
   const v = calcular(a, gramas);
-  const item = { alimentoId: a.id, nome: a.nome, gramas, kcal: v.kcal, prot: v.prot, carb: v.carb, gord: v.gord };
+  const item = {
+    alimentoId: a.id, nome: a.nome,
+    medida: medidaIdx < 0 ? null : a.medidas[medidaIdx][0],
+    qtd: medidaIdx < 0 ? null : qtd,
+    gramas, kcal: v.kcal, prot: v.prot, carb: v.carb, gord: v.gord,
+  };
 
   let ref = refeicoes.find(r => r.data === hoje() && r.tipo === tipoSelecionado);
   if (!ref) {

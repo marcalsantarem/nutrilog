@@ -968,6 +968,15 @@ body {
   padding: 4px 0;
 }
 
+.meal-item > span:first-child {
+  flex: 1;
+  padding-right: 8px;
+}
+
+.meal-item > span:last-child {
+  white-space: nowrap;
+}
+
 .remove-btn {
   border: none;
   background: none;
@@ -1045,6 +1054,26 @@ body {
 .toast.show {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* medidas caseiras: peso de cada medida e quantidade */
+.medida-peso {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+.medida-btn.selected .medida-peso {
+  color: var(--green-mid);
+}
+
+.qtd-valor {
+  min-width: 40px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 /* -----------------------------------------
