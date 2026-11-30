@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriLog — Protótipo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-title">
+    <div class="logo">🥗</div>
+    <div>
+      <h1>NutriLog</h1>
+      <span>Protótipo de interface · UNISINOS 2026</span>
+    </div>
+  </div>
+
+  <div class="screen-nav">
+    <button class="active" onclick="showScreen(0)">① Início</button>
+    <button onclick="showScreen(1)">② Registrar</button>
+    <button onclick="showScreen(2)">③ Progresso</button>
+    <button onclick="showScreen(3)">④ Ajustes</button>
+  </div>
+
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span id="relogio">9:41</span>
+      <div class="notch"></div>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 6l4.5 4.5L12 4l6.5 6.5L23 6"/></svg>
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M22 11h2v4h-2"/></svg>
+      </div>
+    </div>
+
+    <!-- TELA 1: INÍCIO (painel do dia) -->
+    <div class="screen active" id="screen-0">
+      <div class="screen-header">
+        <div class="greeting" id="saudacao">Olá 👋</div>
+        <h2>Como está o seu dia?</h2>
+        <div class="date-badge" id="data-hoje"></div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">Resumo calórico</div>
+        <div class="calorie-ring-wrap">
+          <div class="ring-container">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#E8F5EC" stroke-width="10"/>
+              <circle id="anel" cx="55" cy="55" r="46" fill="none" stroke="#2D7D46" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round"/>
+            </svg>
+            <div class="ring-center">
+              <span class="cal-num" id="kcal-dia">0</span>
+              <span class="cal-label" id="kcal-meta">de 2.000</span>
+            </div>
+          </div>
+          <div class="calorie-info">
+            <div class="macro-row">
+              <div class="macro-item"><span class="val" id="prot-dia">0g</span><span class="lbl">Proteína</span></div>
+              <div class="macro-item"><span class="val" id="gord-dia">0g</span><span class="lbl">Gordura</span></div>
+              <div class="macro-item"><span class="val" id="carb-dia">0g</span><span class="lbl">Carboidrato</span></div>
+            </div>
+            <div id="status-meta"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Refeições de hoje</div>
+        <div class="meals-list" id="lista-refeicoes"></div>
+      </div>
+      <button class="add-meal-btn" onclick="showScreen(1)">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="9" y1="2" x2="9" y2="16"/><line x1="2" y1="9" x2="16" y2="9"/></svg>
+        Registrar refeição
+      </button>
+    </div>
+
+    <!-- TELA 2: REGISTRAR -->
+    <div class="screen" id="screen-1">
+      <div class="screen-header">
+        <div class="greeting">Nova entrada</div>
+        <h2>Registrar alimento</h2>
+      </div>
+      <div style="height:12px;"></div>
+      <div class="section-label">Refeição</div>
+      <div class="tipo-row" id="tipos"></div>
+      <div class="search-bar">
+        <div class="search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <input type="text" id="busca" placeholder="Buscar alimento (ex: arroz, feijão)..." autocomplete="off">
+      </div>
+      <div id="bloco-recentes">
+        <div class="section-label">🕘 Usados recentemente</div>
+        <div class="favorites-scroll" id="recentes"></div>
+      </div>
+      <div class="section-label" id="titulo-resultados">🇧🇷 Alimentos da base TACO</div>
+      <div id="resultados"></div>
+      <div id="painel-quantidade"></div>
+      <div style="height:8px;"></div>
+    </div>
+
+    <!-- TELA 3: PROGRESSO -->
+    <div class="screen" id="screen-2">
+      <div class="screen-header">
+        <div class="greeting">Sua evolução</div>
+        <h2>Últimos 7 dias</h2>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">Calorias por dia</div>
+        <div class="week-chart" id="grafico"></div>
+        <div style="display:flex;gap:12px;margin-top:4px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-sec);"><div style="width:10px;height:10px;border-radius:2px;background:var(--green-primary);"></div>Até a meta</div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-sec);"><div style="width:10px;height:10px;border-radius:2px;background:var(--yellow);"></div>Acima da meta</div>
+        </div>
+      </div>
+      <div id="resumo-semana"></div>
+    </div>
+
+    <!-- TELA 4: AJUSTES -->
+    <div class="screen" id="screen-3">
+      <div class="screen-header">
+        <div class="greeting">Configurações</div>
+        <h2>Ajustes</h2>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">Meta diária</div>
+        <label class="field-label" for="input-meta">Meta de calorias por dia (kcal)</label>
+        <input class="text-input" type="number" id="input-meta" min="800" max="6000" step="50">
+        <button class="btn-primary" onclick="salvarMeta()">Salvar meta</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Dados do protótipo</div>
+        <p class="info-text">Os registros ficam salvos apenas neste navegador (localStorage). Nada é enviado para servidor.</p>
+        <button class="btn-outline btn-danger" onclick="apagarDados()">Apagar todos os registros</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Sobre</div>
+        <p class="info-text">Valores nutricionais por 100 g retirados da Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp.</p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Navegação inferior -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="showScreen(0)">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Início</span>
+      </button>
+      <button class="nav-item" onclick="showScreen(1)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Registrar</span>
+      </button>
+      <button class="nav-item" onclick="showScreen(2)">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Progresso</span>
+      </button>
+      <button class="nav-item" onclick="showScreen(3)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="alimentos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

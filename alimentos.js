@@ -1,0 +1,40 @@
+// NutriLog — base local de alimentos
+// Valores por 100 g, retirados da Tabela Brasileira de Composição de Alimentos
+// (TACO), 4ª edição revisada e ampliada, NEPA/Unicamp, 2011.
+// kcal = energia, prot = proteína (g), carb = carboidrato (g), gord = lipídeos (g)
+
+const ALIMENTOS = [
+  { id: 1,  emoji: '🍚', nome: 'Arroz tipo 1 cozido',                    kcal: 128, prot: 2.5,  carb: 28.1, gord: 0.2 },
+  { id: 2,  emoji: '🍚', nome: 'Arroz integral cozido',                  kcal: 124, prot: 2.6,  carb: 25.8, gord: 1.0 },
+  { id: 3,  emoji: '🫘', nome: 'Feijão carioca cozido',                  kcal: 76,  prot: 4.8,  carb: 13.6, gord: 0.5 },
+  { id: 4,  emoji: '🫘', nome: 'Feijão preto cozido',                    kcal: 77,  prot: 4.5,  carb: 14.0, gord: 0.5 },
+  { id: 5,  emoji: '🫘', nome: 'Lentilha cozida',                        kcal: 93,  prot: 6.3,  carb: 16.3, gord: 0.5 },
+  { id: 6,  emoji: '🍗', nome: 'Peito de frango sem pele grelhado',      kcal: 159, prot: 32.0, carb: 0.0,  gord: 2.5 },
+  { id: 7,  emoji: '🍗', nome: 'Coxa de frango sem pele cozida',         kcal: 167, prot: 26.9, carb: 0.0,  gord: 5.8 },
+  { id: 8,  emoji: '🥩', nome: 'Patinho bovino sem gordura grelhado',    kcal: 219, prot: 35.9, carb: 0.0,  gord: 7.3 },
+  { id: 9,  emoji: '🥩', nome: 'Contra-filé bovino sem gordura grelhado', kcal: 194, prot: 35.9, carb: 0.0, gord: 4.5 },
+  { id: 10, emoji: '🥩', nome: 'Acém bovino moído cozido',               kcal: 212, prot: 26.7, carb: 0.0,  gord: 10.9 },
+  { id: 11, emoji: '🥚', nome: 'Ovo de galinha inteiro cozido',          kcal: 146, prot: 13.3, carb: 0.6,  gord: 9.5 },
+  { id: 12, emoji: '🍳', nome: 'Ovo de galinha inteiro frito',           kcal: 240, prot: 15.6, carb: 1.2,  gord: 18.6 },
+  { id: 13, emoji: '🥖', nome: 'Pão de trigo francês',                   kcal: 300, prot: 8.0,  carb: 58.6, gord: 3.1 },
+  { id: 14, emoji: '🍞', nome: 'Pão de trigo de forma integral',         kcal: 253, prot: 9.4,  carb: 49.9, gord: 3.7 },
+  { id: 15, emoji: '🧀', nome: 'Pão de queijo assado',                   kcal: 363, prot: 5.1,  carb: 34.2, gord: 24.6 },
+  { id: 16, emoji: '🥣', nome: 'Aveia em flocos crua',                   kcal: 394, prot: 13.9, carb: 66.6, gord: 8.5 },
+  { id: 17, emoji: '🍌', nome: 'Banana prata crua',                      kcal: 98,  prot: 1.3,  carb: 26.0, gord: 0.1 },
+  { id: 18, emoji: '🍎', nome: 'Maçã Fuji com casca crua',               kcal: 56,  prot: 0.3,  carb: 15.2, gord: 0.0 },
+  { id: 19, emoji: '🍈', nome: 'Mamão Papaia cru',                       kcal: 40,  prot: 0.5,  carb: 10.4, gord: 0.1 },
+  { id: 20, emoji: '🍊', nome: 'Laranja pera crua',                      kcal: 37,  prot: 1.0,  carb: 8.9,  gord: 0.1 },
+  { id: 21, emoji: '🥔', nome: 'Batata inglesa cozida',                  kcal: 52,  prot: 1.2,  carb: 11.9, gord: 0.0 },
+  { id: 22, emoji: '🍠', nome: 'Batata-doce cozida',                     kcal: 77,  prot: 0.6,  carb: 18.4, gord: 0.1 },
+  { id: 23, emoji: '🥔', nome: 'Mandioca cozida',                        kcal: 125, prot: 0.6,  carb: 30.1, gord: 0.3 },
+  { id: 24, emoji: '🥦', nome: 'Brócolis cozido',                        kcal: 25,  prot: 2.1,  carb: 4.4,  gord: 0.5 },
+  { id: 25, emoji: '🥕', nome: 'Cenoura crua',                           kcal: 34,  prot: 1.3,  carb: 7.7,  gord: 0.2 },
+  { id: 26, emoji: '🥬', nome: 'Alface crespa crua',                     kcal: 11,  prot: 1.3,  carb: 1.7,  gord: 0.2 },
+  { id: 27, emoji: '🍅', nome: 'Tomate com semente cru',                 kcal: 15,  prot: 1.1,  carb: 3.1,  gord: 0.2 },
+  { id: 28, emoji: '🥛', nome: 'Iogurte natural',                        kcal: 51,  prot: 4.1,  carb: 1.9,  gord: 3.0 },
+  { id: 29, emoji: '🧀', nome: 'Queijo minas frescal',                   kcal: 264, prot: 17.4, carb: 3.2,  gord: 20.2 },
+  { id: 30, emoji: '🧀', nome: 'Queijo mozarela',                        kcal: 330, prot: 22.6, carb: 3.0,  gord: 25.2 },
+  { id: 31, emoji: '🫙', nome: 'Requeijão cremoso',                      kcal: 257, prot: 9.6,  carb: 2.4,  gord: 23.4 },
+  { id: 32, emoji: '🥘', nome: 'Farofa de mandioca temperada',           kcal: 406, prot: 2.1,  carb: 80.3, gord: 9.1 },
+  { id: 33, emoji: '🍗', nome: 'Coxinha de frango frita',                kcal: 283, prot: 9.6,  carb: 34.5, gord: 11.8 },
+];
