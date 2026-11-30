@@ -846,15 +846,18 @@ body {
    ----------------------------------------- */
 
 .tipo-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   padding: 0 16px;
   margin-bottom: 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.tipo-row::-webkit-scrollbar { display: none; }
+.tipo-row .filter-chip {
+  width: 100%;
+  padding: 9px 10px;
+  text-align: center;
+}
 
 .empty-msg {
   font-size: 13px;
